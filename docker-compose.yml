@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  # Serviço de banco de dados MySQL
+  db:
+    image: mysql:8.0
+    container_name: mysql-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      # Esse arquivo roda apenas na primeira vez que o container é criado
+      - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      # Expõe a porta 3306 local (útil para inspecionar o banco fora do container)
+      - "3306:3306"
+
+  # Serviço da aplicação PHP (instância 1)
+  app1:
+    build: ./app
+    container_name: php-app-1
+    depends_on:
+      - db
+
+  # Serviço da aplicação PHP (instância 2)
+  app2:
+    build: ./app
+    container_name: php-app-2
+    depends_on:
+      - db
+
+  # Serviço Nginx que faz o balanceamento de carga
+  nginx:
+    image: nginx:latest
+    container_name: nginx-lb
+    ports:
+      # Acesso pelo navegador -> http://localhost:8080
+      - "8080:80"
+    volumes:
+      # Usa a configuração local do Nginx
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - app1
+      - app2

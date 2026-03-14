@@ -1,0 +1,9 @@
+# Docker files
+**/docker-compose.override.yml
+
+# Logs
+*.log
+
+# Editor folders
+.vscode/
+.idea/
